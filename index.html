@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="歯科医院の採用力を8つの質問で診断。採用活動の課題を見える化し、改善ポイントを具体的に提案します。">
+  <meta name="keywords" content="歯科医院,採用,診断,求人,人材,choista">
+  
+  <title>歯科医院向け採用力簡易診断 | choista</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <style>
+    /* アニメーション定義 */
+    @keyframes fadeIn {
+      from { 
+        opacity: 0; 
+        transform: translateY(20px); 
+      }
+      to { 
+        opacity: 1; 
+        transform: translateY(0); 
+      }
+    }
+    
+    @keyframes slideInFromLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+    }
+    
+    .animate-fadeIn { 
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+    
+    .animate-slideIn {
+      animation: slideInFromLeft 0.5s ease-out forwards;
+    }
+    
+    .animate-scaleIn {
+      animation: scaleIn 0.4s ease-out forwards;
+    }
+    
+    .animate-pulse-slow {
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+    
+    /* 固定ヘッダー */
+    .fixed-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 20px rgba(60, 166, 255, 0.15);
+      padding: 20px 24px;
+      transform: translateY(-100%);
+      transition: transform 0.3s ease-out;
+    }
+    
+    .fixed-header.show {
+      transform: translateY(0);
+    }
+    
+    /* カスタムスタイル */
+    body { 
+      color: #272727;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+    
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    /* ボタンホバー効果強化 */
+    .btn-primary {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+      transition: left 0.5s ease;
+    }
+    
+    .btn-primary:hover::before {
+      left: 100%;
+    }
+    
+    /* プログレスバーアニメーション */
+    .progress-bar {
+      transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    /* カード影効果 */
+    .card-shadow {
+      box-shadow: 0 10px 40px rgba(60, 166, 255, 0.1);
+      transition: box-shadow 0.3s ease;
+    }
+    
+    .card-shadow:hover {
+      box-shadow: 0 15px 50px rgba(60, 166, 255, 0.2);
+    }
+    
+    /* スター評価アニメーション */
+    .star-rating span {
+      display: inline-block;
+      animation: scaleIn 0.3s ease-out forwards;
+      animation-delay: calc(var(--index) * 0.1s);
+      opacity: 0;
+    }
+    
+    /* レスポンシブiframe */
+    .iframe-container {
+      position: relative;
+      width: 100%;
+      padding-bottom: 56.25%;
+      height: 0;
+      overflow: hidden;
+    }
+    
+    .iframe-container iframe {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+    
+    button:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #3ca6ff;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 via-white to-yellow-50 min-h-screen">
+  <!-- 固定ヘッダー（結果画面でのみ表示） -->
+  <div id="fixedHeader" class="fixed-header">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <span class="text-base text-gray-600 hidden sm:inline">採用力診断結果</span>
+        <span class="text-3xl font-bold"><span class="text-[#3ca6ff]" id="headerScore"></span><span class="text-gray-600 text-2xl" id="headerTotal"></span></span>
+      </div>
+      <a
+        href="https://app.aitemasu.me/u/hk/muryousoudan14"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="bg-gradient-to-r from-[#3ca6ff] to-[#3ca6ff] hover:from-[#2a8fe5] hover:to-[#2a8fe5] text-white font-bold py-4 px-8 rounded-full text-base sm:text-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl no-underline whitespace-nowrap"
+      >
+        無料相談を予約
+      </a>
+    </div>
+  </div>
+  
+  <div id="app" role="main"></div>
+
+  <script>
+    const QUESTIONS = [
+      {
+        id: 1,
+        category: 'コスト',
+        question: '採用費の多くを、求人媒体に投下されていますか？',
+        issueTrigger: 'YES',
+        solution: {
+          title: '採用資産が残せていない可能性があります',
+          description: '継続的に使える「自院の採用LP」のような資産への投資が不足しているかもしれません。費用対効果を高め、未来につながる採用活動を目指しましょう。'
+        }
+      },
+      {
+        id: 2,
+        category: 'スピード',
+        question: '求職者向けのFAQやコンテンツを事前に用意していますか？',
+        issueTrigger: 'NO',
+        solution: {
+          title: '選考プロセスの「停滞」や「離脱」リスクがあるかもしれません',
+          description: '応募者からの個別の質問対応に時間がかかり、選考が停滞したり、疑問が解消されずに他院へ流出する可能性があります。よくある質問への回答やコンテンツを事前に整備することで、求職者がスムーズに次のステップに進めるようサポートしましょう。'
+        }
+      },
+      {
+        id: 3,
+        category: '魅力度',
+        question: '求人にスタッフインタビューを掲載していますか？',
+        issueTrigger: 'NO',
+        solution: {
+          title: '貴院で「働く魅力」が十分に伝わっていない可能性があります',
+          description: '現場で働くスタッフの具体的な声や雰囲気は、求職者にとって最も知りたい情報の一つです。魅力を積極的に発信し、求職者に選ばれる為の判断材料が伝えられると良いでしょう。'
+        }
+      },
+      {
+        id: 4,
+        category: '定着率',
+        question: '求職者へ、医院の価値観や方針を伝えることができていますか？',
+        issueTrigger: 'NO',
+        solution: {
+          title: '応募前の「価値観のすり合わせ」ができず、早期離職のリスクがあるかもしれません',
+          description: '応募前に、貴院の方針や大切にしていることを求職者が理解していないと、入職後に「価値観が合わない」と感じて早期に退職してしまう恐れがあります。選考プロセスを通じて、働く上での価値観をオープンに伝え、相互理解を深めることが定着率向上につながります。'
+        }
+      },
+      {
+        id: 5,
+        category: '市場性',
+        question: '他院と比較して、自院が優れている強みを掲載していますか？',
+        issueTrigger: 'NO',
+        solution: {
+          title: ' 潜在的な「応募者層」を逃している可能性があります',
+          description: '貴院の独自の魅力や競争優位性（採用上の強み）が埋もれてしまい、他の歯科医院との違いが明確になっていないかもしれません。貴院で働くことの独自メリットを打ち出し、求職者に「ここで働きたい」と思ってもらえる理由を具体的に伝えられると良いでしょう。'
+        }
+      },
+      {
+        id: 6,
+        category: '価値観マッチ',
+        question: 'マッチする人材（ペルソナ）を、具体的に設定できていますか？',
+        issueTrigger: 'NO',
+        solution: {
+          title: '採用活動の「軸」が曖昧で、求める人物像とズレが生じやすいかもしれません',
+          description: '価値観や行動指針を言語化して発信できていないと、貴院が本当に欲しい人材とは異なる求職者にアプローチしてしまう恐れがあります。採用の土台となるペルソナを具体的に設計し、訴求すべきターゲットを明確にすることが重要です。'
+        }
+      },
+      {
+        id: 7,
+        category: '評判・認知',
+        question: '医院見学前に、医院の雰囲気や設備環境をオンラインで確認できる仕組みがありますか？',
+        issueTrigger: 'NO',
+        solution: {
+          title: '応募や見学への「心理的なハードル」が高いかもしれません',
+          description: '実際に足を運ぶ前に情報がないと、求職者は不安を感じやすく、見学や応募に慎重になってしまいます。「VR医院見学」などを通して、安心感や期待感を高めていきましょう。'
+        }
+      },
+      {
+        id: 8,
+        category: '応募者体験',
+        question: '「情報不足でイメージと違った」という理由で辞退されたことはありますか？',
+        issueTrigger: 'YES',
+        solution: {
+          title: '応募者体験（UX）に改善点があるかもしれません',
+          description: '選考プロセス全体で、求職者にスムーズで心地よい体験を提供することは、貴院の評価に直結します。情報ギャップを埋め、応募者の方々を大切にする姿勢を伝えましょう。'
+        }
+      }
+    ];
+
+    class DiagnosisApp {
+      constructor() {
+        this.stage = 'intro';
+        this.currentQuestion = 0;
+        this.answers = {};
+        this.startTime = null;
+        this.init();
+      }
+
+      init() {
+        this.render();
+      }
+
+      getScore() {
+        return QUESTIONS.length - this.getIssues().length;
+      }
+
+      getIssues() {
+        return QUESTIONS.filter((q, idx) => this.answers[idx] === q.issueTrigger);
+      }
+
+      getScoreComment(score) {
+        if (score === 8) return '完璧です！採用力は最高レベル';
+        if (score >= 6) return 'かなり良い状態ですが、まだ伸びしろがあります';
+        if (score >= 4) return '平均的。ここから差がつきます';
+        if (score >= 2) return 'いまの採用力は"偶然頼み"かもしれません';
+        return '採用の仕組み化が急務です';
+      }
+
+      getAdviceMessage(score) {
+        if (score === 8) return 'すでに高い採用力をお持ちです！さらに細かい改善で、理想の採用活動を実現できます。';
+        if (score >= 6) return 'あと一歩で採用力が飛躍的に向上します！特に着目ポイントに注力すれば、応募数・質ともに大きく変わるはずです。';
+        if (score >= 4) return 'この結果は、あなたの採用ページが伝わり切っていない可能性があります！1つずつクリアしていきましょう。';
+        if (score >= 2) return '採用活動が"場当たり的"になっている可能性が高いです。まずは仕組み化から始めることをお勧めします。';
+        return '採用の基盤が整っていない状態です。今すぐ改善に着手しないと、良い人材との出会いを逃し続けることになります。';
+      }
+
+      renderIntro() {
+        return `
+          <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="max-w-2xl w-full bg-white rounded-3xl shadow-2xl p-8 md:p-12 text-center card-shadow animate-fadeIn">
+              <div class="mb-8">
+                <img width="600" height="200" alt="Image" src="https://github.com/user-attachments/assets/29e999eb-7332-4802-bd18-144cd4d753d3" />
+              </div>
+              
+              <div class="mb-8 p-6 bg-gradient-to-r from-blue-50 to-yellow-50 rounded-2xl">
+                <p class="text-lg leading-relaxed mb-4">
+                  こんにちは！<br>
+                  株式会社SABUの代表 齋藤です。
+                </p>
+                <p class="text-lg leading-relaxed">
+                  これから<span class="font-semibold text-[#3ca6ff]">8つの質問</span>をさせていただきます。<br>
+                  正直に答えていただくことで、<br>
+                  <span class="font-semibold">あなたの医院の採用力の現在地</span>が<br>
+                  はっきり見えてきますよ。
+                </p>
+              </div>
+
+              <div class="mb-6 p-4 bg-blue-50 rounded-xl">
+                <p class="text-base text-gray-700">
+                  <span class="font-semibold">所要時間：</span>約2〜3分<br>
+                  <span class="font-semibold">診断後：</span>アドバイスを具体的に提案
+                </p>
+              </div>
+
+              <button 
+                onclick="app.startQuestions()" 
+                class="btn-primary bg-gradient-to-r from-[#3ca6ff] to-[#3ca6ff] hover:from-[#2a8fe5] hover:to-[#2a8fe5] text-white font-bold py-4 px-12 rounded-full text-lg transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl mx-auto animate-pulse-slow"
+              >
+                診断を始める
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      renderQuestion() {
+        const q = QUESTIONS[this.currentQuestion];
+        const progress = ((this.currentQuestion + 1) / QUESTIONS.length) * 100;
+
+        return `
+          <div class="min-h-screen flex items-center justify-center p-4">
+            <div class="max-w-3xl w-full">
+              <div class="mb-6 animate-fadeIn">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-base font-semibold text-gray-600">
+                    質問 ${this.currentQuestion + 1} / ${QUESTIONS.length}
+                  </span>
+                  <span class="text-base font-semibold text-[#3ca6ff]">
+                    ${Math.round(progress)}%
+                  </span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                  <div 
+                    class="progress-bar h-full bg-gradient-to-r from-[#cde9ff] to-[#fff58c] rounded-full" 
+                    style="width: ${progress}%"
+                  ></div>
+                </div>
+              </div>
+
+              <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-12 card-shadow animate-scaleIn">
+                <div class="mb-6">
+                  <span class="inline-block bg-gradient-to-r from-[#cde9ff] to-[#fff58c] text-gray-600 px-6 py-2 rounded-full text-base font-bold mb-4">
+                    ${q.category}
+                  </span>
+                </div>
+
+                <div class="mb-8">
+                  <h2 class="text-2xl md:text-3xl font-bold mb-4 leading-relaxed">
+                    ${q.question}
+                  </h2>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4">
+                  <button 
+                    onclick="app.handleAnswer('YES')" 
+                    class="btn-primary flex-1 bg-gradient-to-r from-[#fff58c] to-[#fff58c] hover:from-[#f7e630] hover:to-[#f7e630] text-gray-600 font-bold py-6 px-8 rounded-2xl text-xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center gap-3"
+                  >
+                    YES
+                  </button>
+                  <button 
+                    onclick="app.handleAnswer('NO')" 
+                    class="btn-primary flex-1 bg-gradient-to-r from-[#fff58c] to-[#fff58c] hover:from-[#f7e630] hover:to-[#f7e630] text-gray-600 font-bold py-6 px-8 rounded-2xl text-xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center gap-3"
+                  >
+                    NO
+                  </button>
+                </div>
+
+                ${this.currentQuestion > 0 ? `
+                  <button 
+                    onclick="app.goBack()" 
+                    class="mt-6 text-gray-600 hover:text-[#3ca6ff] font-semibold flex items-center gap-2 mx-auto transition-colors"
+                  >
+                    ← 前の質問に戻る
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      renderResult() {
+        const issues = this.getIssues();
+        const score = this.getScore();
+        const scoreComment = this.getScoreComment(score);
+        const adviceMessage = this.getAdviceMessage(score);
+
+        let starsHtml = '';
+        for (let i = 0; i < 8; i++) {
+          starsHtml += `<span style="--index: ${i}" class="text-3xl ${i < score ? 'text-[#f7e630]' : 'text-gray-300'}">★</span>`;
+        }
+
+        let issuesHtml = '';
+        if (issues.length > 0) {
+          issuesHtml = `
+            <div class="mb-12">
+              <h3 class="text-2xl font-bold mb-6 text-center">
+                着目ポイント
+              </h3>
+              <div class="space-y-6">
+                ${issues.map((issue, index) => `
+                  <div class="p-8 bg-gradient-to-br from-[#3ca6ff]/10 to-[#f7e630]/10 rounded-2xl border-2 border-[#3ca6ff] animate-slideIn" style="animation-delay: ${index * 0.1}s">
+                    <div class="flex items-center gap-3 mb-4">
+                      <h4 class="text-2xl font-bold">着目ポイント その ${index +1}</h4>
+                    </div>
+                    <div class="mb-4">
+                      <span class="inline-block bg-gradient-to-r from-[#3ca6ff] to-[#3ca6ff] text-white px-6 py-3 rounded-full text-xl font-bold">
+                        ${issue.category}
+                      </span>
+                    </div>
+                    <p class="text-lg mb-6 font-semibold text-gray-700">${issue.question}</p>
+                    
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                      <h5 class="text-xl font-bold text-[#3ca6ff] mb-3">課題と改善</h5>
+                      <p class="text-lg font-semibold mb-2 text-gray-800">${issue.solution.title}</p>
+                      <p class="leading-relaxed text-gray-600 whitespace-pre-line">${issue.solution.description}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          issuesHtml = `
+            <div class="text-center mb-12 p-8 bg-green-50 rounded-2xl animate-scaleIn">
+              <div class="text-green-500 text-6xl mb-4">✓</div>
+              <h3 class="text-2xl font-bold mb-3 text-green-700">素晴らしい採用体制です！</h3>
+              <p class="text-lg text-gray-600">
+                現状の採用活動は良好に運営されています。<br>
+                さらなる改善をご希望の場合は、お気軽にご相談ください。
+              </p>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="min-h-screen p-4 py-12">
+            <div class="max-w-4xl mx-auto">
+              <div class="bg-white rounded-3xl shadow-2xl p-8 md:p-12 mb-8 card-shadow">
+                <div class="text-center mb-12 animate-fadeIn">
+                  <img width="600" height="200" alt="Image" src="https://github.com/user-attachments/assets/e97d3d20-7076-415b-a46e-21008f835d49" class="mx-auto" />
+                  
+                  <div class="mb-6">
+                    <div class="star-rating flex items-center justify-center gap-2 mb-4">
+                      ${starsHtml}
+                    </div>
+                    <div class="inline-flex items-baseline gap-2">
+                      <span class="text-6xl md:text-7xl font-bold text-[#3ca6ff]">${score}</span>
+                      <span class="text-3xl md:text-4xl font-bold text-gray-600">/ 8点</span>
+                    </div>
+                  </div>
+                  
+                  <p class="text-2xl font-bold mb-4 text-gray-800">${scoreComment}</p>
+                </div>
+
+                <div class="mb-12 p-6 bg-gradient-to-r from-blue-50 to-yellow-50 rounded-2xl border-2 border-[#3ca6ff] animate-fadeIn">
+                  <p class="text-base font-semibold text-[#3ca6ff] mb-2">齋藤からのコメント</p>
+                  <p class="text-lg leading-relaxed text-gray-700">${adviceMessage}</p>
+                </div>
+
+                ${issuesHtml}
+
+                <div class="mb-12 animate-fadeIn">
+                  <h3 class="text-2xl font-bold mb-4 text-center">その課題、VR医院見学で解決しませんか？✨</h3>
+                  <p class="text-center mb-6 text-lg text-gray-600">
+                    choistaのVR医院見学がこちらで体験できます👀<br>
+                    あなたの医院でも撮影できるかどうか、今すぐ無料相談をクリック！
+                  </p>
+                  <div class="rounded-2xl overflow-hidden shadow-2xl iframe-container">
+                    <iframe 
+                      src="https://tour.vachanavi.net/tour-d77b0e9597754a94b856c2c281e7a9be" 
+                      allowfullscreen 
+                      allow="clipboard-write"
+                      loading="lazy"
+                      title="choista VR医院見学体験"
+                    ></iframe>
+                  </div>
+                </div>
+
+                <div class="mb-12 animate-fadeIn">
+                  <div class="p-8 bg-gradient-to-br from-[#3ca6ff]/10 to-[#f7e630]/10 rounded-2xl border-2 border-[#3ca6ff]">
+                    <h3 class="text-2xl font-semibold mb-4 text-center">採用力向上のための<br>
+                    特典データを<span class="font-bold text-[#3ca6ff]">無料で</span>プレゼント！</h3>
+
+                    <div class="flex justify-center">
+                      <a
+                        href="https://docs.google.com/forms/d/e/1FAIpQLSfns94l4sDvdPhQY4QorXbtCRi77jFOoG0Mb0D1YQLGRqrSog/viewform"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-primary bg-gradient-to-r from-[#f7e630] to-[#f7e630] hover:from-[#e6d520] hover:to-[#e6d520] text-gray-600 font-bold py-6 px-12 rounded-2xl text-xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl no-underline inline-block"
+                      >
+                        特典を受け取る
+                      </a>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4 animate-fadeIn">
+                  <a
+                    href="https://app.aitemasu.me/u/hk/muryousoudan14"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-primary flex-1 bg-gradient-to-r from-[#3ca6ff] to-[#3ca6ff] hover:from-[#2a8fe5] hover:to-[#2a8fe5] text-white font-bold py-6 px-8 rounded-2xl text-xl transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl flex items-center justify-center gap-3 no-underline animate-float"
+                  >
+                    無料相談を予約する
+                  </a>
+                  <button
+                    onclick="app.restart()"
+                    class="sm:flex-initial bg-gray-100 hover:bg-gray-200 text-gray-800 font-bold py-6 px-8 rounded-2xl text-xl transition-all duration-300 flex items-center justify-center gap-3"
+                  >
+                    <span>↻</span> もう一度診断
+                  </button>
+                </div>
+              </div>
+
+              <div class="text-center text-sm text-gray-600">
+                <p>© choista - 歯科医院の採用力向上を支援</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      render() {
+        const app = document.getElementById('app');
+        if (!app) return;
+
+        if (this.stage === 'intro') {
+          app.innerHTML = this.renderIntro();
+          this.hideFixedHeader();
+        } else if (this.stage === 'questions') {
+          app.innerHTML = this.renderQuestion();
+          this.hideFixedHeader();
+        } else if (this.stage === 'result') {
+          app.innerHTML = this.renderResult();
+          this.showFixedHeader();
+        }
+        
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      showFixedHeader() {
+        const header = document.getElementById('fixedHeader');
+        const scoreElement = document.getElementById('headerScore');
+        const totalElement = document.getElementById('headerTotal');
+        if (header && scoreElement && totalElement) {
+          scoreElement.textContent = `${this.getScore()}`;
+          totalElement.textContent = ` / 8点`;
+          setTimeout(() => {
+            header.classList.add('show');
+          }, 500);
+          
+          // スクロールイベントでヘッダー表示制御
+          let lastScroll = 0;
+          window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll > 300) {
+              header.classList.add('show');
+            } else if (currentScroll < 100) {
+              header.classList.remove('show');
+            }
+            lastScroll = currentScroll;
+          });
+        }
+      }
+
+      hideFixedHeader() {
+        const header = document.getElementById('fixedHeader');
+        if (header) {
+          header.classList.remove('show');
+        }
+      }
+
+      startQuestions() {
+        this.stage = 'questions';
+        this.currentQuestion = 0;
+        this.answers = {};
+        this.startTime = Date.now();
+        this.render();
+      }
+
+      handleAnswer(answer) {
+        this.answers[this.currentQuestion] = answer;
+        
+        if (this.currentQuestion < QUESTIONS.length - 1) {
+          setTimeout(() => {
+            this.currentQuestion++;
+            this.render();
+          }, 300);
+        } else {
+          setTimeout(() => {
+            this.stage = 'result';
+            this.render();
+          }, 300);
+        }
+      }
+
+      goBack() {
+        if (this.currentQuestion > 0) {
+          this.currentQuestion--;
+          this.render();
+        }
+      }
+
+      restart() {
+        this.stage = 'intro';
+        this.currentQuestion = 0;
+        this.answers = {};
+        this.startTime = null;
+        this.render();
+      }
+    }
+
+    let app;
+    
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => {
+        app = new DiagnosisApp();
+      });
+    } else {
+      app = new DiagnosisApp();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (app && app.stage === 'questions') {
+        if (e.key === 'y' || e.key === 'Y') {
+          app.handleAnswer('YES');
+        } else if (e.key === 'n' || e.key === 'N') {
+          app.handleAnswer('NO');
+        } else if (e.key === 'ArrowLeft' && app.currentQuestion > 0) {
+          app.goBack();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
